@@ -7,6 +7,7 @@ public record LocResponse(
         String repo,
         String requestedRef,
         String resolvedSha,
-        Map<String, Map<String, Integer>> totals
+        boolean cached,
+        Map<String, LanguageTotalsDto> totals
 ) {
 }

@@ -2,21 +2,18 @@ package com.example.demo.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Service
-@Slf4j
 public class TokeiService {
 
     private final ObjectMapper objectMapper;
@@ -25,7 +22,7 @@ public class TokeiService {
         this.objectMapper = objectMapper;
     }
 
-    public Map<String, Map<String, Integer>> countLoc(Path repoDir) throws Exception {
+    public String runRawJson(Path repoDir) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(
                 "tokei",
                 "--output", "json",
@@ -33,7 +30,6 @@ public class TokeiService {
         );
 
         pb.redirectErrorStream(true);
-
         Process process = pb.start();
 
         StringBuilder output = new StringBuilder();
@@ -55,10 +51,10 @@ public class TokeiService {
 
         int exitCode = process.exitValue();
         if (exitCode != 0) {
-            throw new IllegalStateException("tokei failed. Exit code=" + exitCode + ", output=" + output);
+            throw new IllegalStateException("tokei failed: " + output);
         }
 
-        return parseLanguageTotals(output.toString());
+        return output.toString();
     }
 
     public Map<String, Map<String, Integer>> parseLanguageTotals(String json) throws Exception {

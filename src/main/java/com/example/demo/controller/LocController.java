@@ -25,4 +25,14 @@ public class LocController {
                 ref
         );
     }
+
+
+    @GetMapping
+    public LocResponse analyzeGet(
+            @RequestParam String owner,
+            @RequestParam String repo,
+            @RequestParam(defaultValue = "main") String ref
+    ) throws Exception {
+        return locAnalysisService.analyzePublicRepo(owner, repo, ref);
+    }
 }
