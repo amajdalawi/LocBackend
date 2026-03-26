@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.JobStatusResponse;
+import com.example.demo.dto.JobSubmissionResponse;
 import com.example.demo.dto.LocRequest;
 import com.example.demo.dto.LocResponse;
 import com.example.demo.service.LocAnalysisService;
@@ -15,24 +17,31 @@ public class LocController {
         this.locAnalysisService = locAnalysisService;
     }
 
-    @PostMapping
-    public LocResponse analyze(@RequestBody LocRequest request) throws Exception {
-        String ref = (request.ref() == null || request.ref().isBlank()) ? "main" : request.ref();
-
-        return locAnalysisService.analyzePublicRepo(
+    @PostMapping("/jobs")
+    public JobSubmissionResponse createJob(@RequestBody LocRequest request) throws Exception {
+        return locAnalysisService.submitJob(
                 request.owner(),
                 request.repo(),
-                ref
+                request.ref()
         );
     }
 
+    @GetMapping("/jobs/{id}")
+    public JobStatusResponse getJobStatus(@PathVariable Long id) {
+        return locAnalysisService.getJobStatus(id);
+    }
+
+    @GetMapping("/jobs/{id}/result")
+    public LocResponse getJobResult(@PathVariable Long id) {
+        return locAnalysisService.getJobResult(id);
+    }
 
     @GetMapping
-    public LocResponse analyzeGet(
+    public JobSubmissionResponse createJobFromGet(
             @RequestParam String owner,
             @RequestParam String repo,
-            @RequestParam(defaultValue = "main") String ref
+            @RequestParam(required = false) String ref
     ) throws Exception {
-        return locAnalysisService.analyzePublicRepo(owner, repo, ref);
+        return locAnalysisService.submitJob(owner, repo, ref);
     }
 }

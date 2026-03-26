@@ -35,6 +35,36 @@ public class GitHubArchiveService {
                 .build();
     }
 
+    public String getDefaultBranch(String owner, String repo) throws IOException, InterruptedException {
+        String url = "https://api.github.com/repos/" + owner + "/" + repo;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(20))
+                .header("Accept", "application/vnd.github+json")
+                .header("User-Agent", "loc-counter-app")
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException(
+                    "Failed to fetch repository metadata. HTTP " +
+                            response.statusCode() + ": " + response.body()
+            );
+        }
+
+        JsonNode root = objectMapper.readTree(response.body());
+        String defaultBranch = root.path("default_branch").asText();
+
+        if (defaultBranch == null || defaultBranch.isBlank()) {
+            throw new IllegalStateException("GitHub API returned no default_branch");
+        }
+
+        return defaultBranch;
+    }
+
     public String resolveCommitSha(String owner, String repo, String ref) throws IOException, InterruptedException {
         String encodedRef = URLEncoder.encode(ref, StandardCharsets.UTF_8);
         String url = "https://api.github.com/repos/" + owner + "/" + repo + "/commits/" + encodedRef;
